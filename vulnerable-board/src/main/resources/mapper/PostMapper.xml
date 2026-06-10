@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.portfolio.board.mapper.PostMapper">
+
+    <insert id="insert" parameterType="Post" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO posts (title, content, user_id)
+        VALUES (#{title}, #{content}, #{userId})
+    </insert>
+
+    <select id="findById" parameterType="Long" resultType="Post">
+        SELECT p.id, p.title, p.content, p.user_id, p.view_count,
+               p.created_at, p.updated_at, u.username
+        FROM posts p
+        JOIN users u ON p.user_id = u.id
+        WHERE p.id = #{id}
+    </select>
+
+    <select id="findAll" resultType="Post">
+        SELECT p.id, p.title, p.content, p.user_id, p.view_count,
+               p.created_at, p.updated_at, u.username
+        FROM posts p
+        JOIN users u ON p.user_id = u.id
+        ORDER BY p.created_at DESC
+    </select>
+
+    <!-- ⚠️ SQL Injection 취약 버전 - 추후 수정 예정 -->
+    <select id="searchByKeyword" parameterType="String" resultType="Post">
+        SELECT p.id, p.title, p.content, p.user_id, p.view_count,
+               p.created_at, p.updated_at, u.username
+        FROM posts p
+        JOIN users u ON p.user_id = u.id
+        WHERE p.title LIKE '%${keyword}%'
+        OR p.content LIKE '%${keyword}%'
+        ORDER BY p.created_at DESC
+    </select>
+
+    <update id="update" parameterType="Post">
+        UPDATE posts
+        SET title = #{title}, content = #{content}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete" parameterType="Long">
+        DELETE FROM posts
+        WHERE id = #{id}
+    </delete>
+
+    <update id="increaseViewCount" parameterType="Long">
+        UPDATE posts
+        SET view_count = view_count + 1
+        WHERE id = #{id}
+    </update>
+
+</mapper>
